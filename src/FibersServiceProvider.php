@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace On3ss\Fibers;
 
 use Illuminate\Support\ServiceProvider;
+use On3ss\Fibers\Panel\PanelRegistry;
 
 class FibersServiceProvider extends ServiceProvider
 {
@@ -14,6 +15,8 @@ class FibersServiceProvider extends ServiceProvider
             __DIR__.'/../config/fibers.php',
             'fibers',
         );
+
+        $this->app->singleton(PanelRegistry::class);
     }
 
     public function boot(): void
