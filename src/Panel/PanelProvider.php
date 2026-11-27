@@ -34,8 +34,15 @@ abstract class PanelProvider extends ServiceProvider
             $routeGroup->domain($panel->getDomain());
         }
 
-        $routeGroup->group(function (): void {
+        $routeGroup->group(function () use ($panel): void {
             $this->routes();
+
+            if ($panel->getAuthGuard() !== null) {
+                Route::middleware('auth:'.$panel->getAuthGuard())
+                    ->group(function (): void {
+                        $this->authenticatedRoutes();
+                    });
+            }
         });
     }
 
@@ -43,6 +50,14 @@ abstract class PanelProvider extends ServiceProvider
      * Register routes belonging to this panel.
      */
     protected function routes(): void
+    {
+        //
+    }
+
+    /**
+     * Register authenticated routes belonging to this panel.
+     */
+    protected function authenticatedRoutes(): void
     {
         //
     }
