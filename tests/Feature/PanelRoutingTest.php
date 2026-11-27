@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\Route;
 use On3ss\Fibers\Panel\Panel;
 use On3ss\Fibers\Panel\PanelProvider;
+use On3ss\Fibers\Panel\PanelUrlGenerator;
 
 it('registers routes under the configured panel prefix', function (): void {
     $provider = new class(app()) extends PanelProvider
@@ -101,4 +102,56 @@ it('registers routes under the configured panel domain', function (): void {
         ->assertSeeText('Provider dashboard');
 
     expect(Route::has('provider.dashboard'))->toBeTrue();
+});
+
+it('generates URLs for path-based panels', function (): void {
+    $provider = new class(app()) extends PanelProvider
+    {
+        public function panel(): Panel
+        {
+            return Panel::make('admin')->path('admin');
+        }
+
+        protected function routes(): void
+        {
+            Route::get('/dashboard', fn () => 'Admin')
+                ->name('dashboard');
+        }
+    };
+
+    app()->register($provider);
+
+    $url = app(PanelUrlGenerator::class)
+        ->route('admin', 'dashboard');
+
+    expect(parse_url($url, PHP_URL_PATH))
+        ->toBe('/admin/dashboard');
+});
+
+it('generates URLs for domain-based panels', function (): void {
+    $provider = new class(app()) extends PanelProvider
+    {
+        public function panel(): Panel
+        {
+            return Panel::make('provider')
+                ->path('dashboard')
+                ->domain('provider.example.test');
+        }
+
+        protected function routes(): void
+        {
+            Route::get('/', fn () => 'Provider')
+                ->name('dashboard');
+        }
+    };
+
+    app()->register($provider);
+
+    $url = app(PanelUrlGenerator::class)
+        ->route('provider', 'dashboard');
+
+    expect(parse_url($url, PHP_URL_HOST))
+        ->toBe('provider.example.test')
+        ->and(parse_url($url, PHP_URL_PATH))
+        ->toBe('/dashboard');
 });

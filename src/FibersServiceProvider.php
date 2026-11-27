@@ -7,6 +7,7 @@ namespace On3ss\Fibers;
 use Illuminate\Support\ServiceProvider;
 use On3ss\Fibers\Panel\PanelManager;
 use On3ss\Fibers\Panel\PanelRegistry;
+use On3ss\Fibers\Panel\PanelUrlGenerator;
 
 class FibersServiceProvider extends ServiceProvider
 {
@@ -19,6 +20,7 @@ class FibersServiceProvider extends ServiceProvider
 
         $this->app->singleton(PanelRegistry::class);
         $this->app->singleton(PanelManager::class);
+        $this->app->singleton(PanelUrlGenerator::class);
     }
 
     public function boot(): void
