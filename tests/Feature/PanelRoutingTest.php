@@ -75,3 +75,30 @@ it('isolates routes belonging to different panels', function (): void {
     expect(Route::has('admin.dashboard'))->toBeTrue()
         ->and(Route::has('provider.dashboard'))->toBeTrue();
 });
+
+it('registers routes under the configured panel domain', function (): void {
+    $provider = new class(app()) extends PanelProvider
+    {
+        public function panel(): Panel
+        {
+            return Panel::make('provider')
+                ->path('dashboard')
+                ->domain('provider.example.test')
+                ->middleware(['web']);
+        }
+
+        protected function routes(): void
+        {
+            Route::get('/', fn () => 'Provider dashboard')
+                ->name('dashboard');
+        }
+    };
+
+    app()->register($provider);
+
+    $this->get('http://provider.example.test/dashboard')
+        ->assertOk()
+        ->assertSeeText('Provider dashboard');
+
+    expect(Route::has('provider.dashboard'))->toBeTrue();
+});
