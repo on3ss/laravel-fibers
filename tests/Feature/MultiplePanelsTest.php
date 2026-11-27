@@ -69,3 +69,64 @@ it('resolves the configured default among multiple panels', function (): void {
     expect(app(PanelManager::class)->default()->id())
         ->toBe('provider');
 });
+
+it('does not register the same provider twice', function (): void {
+    $provider = new class(app()) extends PanelProvider
+    {
+        public function panel(): Panel
+        {
+            return Panel::make('admin')->path('admin');
+        }
+    };
+
+    app()->register($provider);
+    app()->register($provider);
+
+    expect(app(PanelRegistry::class)->all())->toHaveCount(1);
+});
+
+it('rejects duplicate panel identifiers from different providers', function (): void {
+    $first = new class(app()) extends PanelProvider
+    {
+        public function panel(): Panel
+        {
+            return Panel::make('admin')->path('admin');
+        }
+    };
+
+    $second = new class(app()) extends PanelProvider
+    {
+        public function panel(): Panel
+        {
+            return Panel::make('admin')->path('backoffice');
+        }
+    };
+
+    app()->register($first);
+
+    expect(fn () => app()->register($second))
+        ->toThrow(InvalidArgumentException::class);
+});
+
+it('rejects duplicate paths from different providers', function (): void {
+    $first = new class(app()) extends PanelProvider
+    {
+        public function panel(): Panel
+        {
+            return Panel::make('admin')->path('dashboard');
+        }
+    };
+
+    $second = new class(app()) extends PanelProvider
+    {
+        public function panel(): Panel
+        {
+            return Panel::make('provider')->path('dashboard');
+        }
+    };
+
+    app()->register($first);
+
+    expect(fn () => app()->register($second))
+        ->toThrow(InvalidArgumentException::class);
+});
