@@ -26,6 +26,8 @@ class Panel
      */
     protected ?Closure $accessCallback = null;
 
+    protected bool $authenticationEnabled = true;
+
     protected function __construct(
         protected readonly string $id,
     ) {
@@ -118,5 +120,20 @@ class Panel
     {
         return $this->accessCallback === null
             || ($this->accessCallback)($user);
+    }
+
+    /**
+     * Disable authentication for this panel.
+     */
+    public function withoutAuthentication(): static
+    {
+        $this->authenticationEnabled = false;
+
+        return $this;
+    }
+
+    public function hasAuthentication(): bool
+    {
+        return $this->authenticationEnabled;
     }
 }
