@@ -42,9 +42,13 @@ abstract class PanelProvider extends ServiceProvider
         $routeGroup->group(function () use ($panel): void {
             $this->routes();
 
-            if ($panel->getAuthGuard() !== null) {
+            if ($panel->hasAuthentication()) {
+                $authMiddleware = $panel->getAuthGuard() === null
+                    ? 'auth'
+                    : 'auth:'.$panel->getAuthGuard();
+
                 Route::middleware([
-                    'auth:'.$panel->getAuthGuard(),
+                    $authMiddleware,
                     EnsurePanelAccess::class,
                 ])->group(function (): void {
                     $this->authenticatedRoutes();
