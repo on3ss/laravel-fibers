@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace On3ss\Fibers\Panel;
 
+use Closure;
+use Illuminate\Contracts\Auth\Authenticatable;
 use InvalidArgumentException;
 
 class Panel
@@ -18,6 +20,11 @@ class Panel
     protected array $middleware = [];
 
     protected ?string $authGuard = null;
+
+    /**
+     * @var Closure(Authenticatable): bool|null
+     */
+    protected ?Closure $accessCallback = null;
 
     protected function __construct(
         protected readonly string $id,
@@ -93,5 +100,23 @@ class Panel
     public function getDomain(): ?string
     {
         return $this->domain;
+    }
+
+    /**
+     * Define the callback used to authorize panel access.
+     *
+     * @param  Closure(Authenticatable): bool  $callback
+     */
+    public function canAccessUsing(Closure $callback): static
+    {
+        $this->accessCallback = $callback;
+
+        return $this;
+    }
+
+    public function canAccess(Authenticatable $user): bool
+    {
+        return $this->accessCallback === null
+            || ($this->accessCallback)($user);
     }
 }

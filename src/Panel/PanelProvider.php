@@ -6,6 +6,7 @@ namespace On3ss\Fibers\Panel;
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use On3ss\Fibers\Panel\Middleware\EnsurePanelAccess;
 use On3ss\Fibers\Panel\Middleware\SetPanelContext;
 
 abstract class PanelProvider extends ServiceProvider
@@ -42,10 +43,12 @@ abstract class PanelProvider extends ServiceProvider
             $this->routes();
 
             if ($panel->getAuthGuard() !== null) {
-                Route::middleware('auth:'.$panel->getAuthGuard())
-                    ->group(function (): void {
-                        $this->authenticatedRoutes();
-                    });
+                Route::middleware([
+                    'auth:'.$panel->getAuthGuard(),
+                    EnsurePanelAccess::class,
+                ])->group(function (): void {
+                    $this->authenticatedRoutes();
+                });
             }
         });
     }
