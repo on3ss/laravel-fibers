@@ -25,6 +25,18 @@ abstract class PanelProvider extends ServiceProvider
             ->group(function (): void {
                 $this->routes();
             });
+
+        $routeGroup = Route::middleware($panel->getMiddleware())
+            ->prefix($panel->getPath())
+            ->name($panel->id().'.');
+
+        if ($panel->getDomain() !== null) {
+            $routeGroup->domain($panel->getDomain());
+        }
+
+        $routeGroup->group(function (): void {
+            $this->routes();
+        });
     }
 
     /**

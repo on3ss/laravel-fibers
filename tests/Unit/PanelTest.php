@@ -50,3 +50,17 @@ it('supports fluent configuration', function (): void {
 it('rejects invalid panel identifiers', function (): void {
     Panel::make('Invalid Panel');
 })->throws(InvalidArgumentException::class);
+
+it('allows configuring a panel domain', function (): void {
+    $panel = Panel::make('provider')
+        ->domain('provider.example.com');
+
+    expect($panel->getDomain())
+        ->toBe('provider.example.com');
+});
+
+it('allows a panel without a domain', function (): void {
+    $panel = Panel::make('admin');
+
+    expect($panel->getDomain())->toBeNull();
+});

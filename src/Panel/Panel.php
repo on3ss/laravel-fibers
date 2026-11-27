@@ -10,6 +10,8 @@ class Panel
 {
     protected string $path = '';
 
+    protected ?string $domain = null;
+
     /**
      * @var array<int, class-string|string>
      */
@@ -79,5 +81,17 @@ class Panel
     public function getAuthGuard(): ?string
     {
         return $this->authGuard;
+    }
+
+    public function domain(?string $domain): static
+    {
+        $this->domain = $domain;
+
+        return $this;
+    }
+
+    public function getDomain(): ?string
+    {
+        return $this->domain;
     }
 }
