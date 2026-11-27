@@ -1,24 +1,26 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "vendor-name/skeleton",
-    "description": "A Laravel package skeleton.",
+    "name": "on3ss/fibers",
+    "description": "A Laravel administration framework powered by Inertia.js and React.",
     "keywords": [
-        "vendor-name",
         "laravel",
-        "skeleton"
+        "admin",
+        "inertia",
+        "react",
+        "filament-alternative",
+        "administration"
     ],
-    "homepage": "https://github.com/vendor-name/skeleton",
+    "homepage": "https://github.com/on3ss/fibers",
     "license": "MIT",
     "authors": [
         {
-            "name": "Author Name",
-            "email": "author@example.com",
+            "name": "Onessimus Lyngdoh",
             "role": "Developer"
         }
     ],
     "require": {
         "php": "^8.3",
-        "illuminate/support": "^12.0||^13.0"
+        "illuminate/support": "^12.0 || ^13.0"
     },
     "require-dev": {
         "larastan/larastan": "^3.9",
@@ -27,32 +29,33 @@
         "laravel/pint": "^1.29",
         "laravel/prompts": "^0.3",
         "laravel/pao": "^1.0",
-        "orchestra/testbench": "^10.0||^11.0",
-        "pestphp/pest": "^4.6||^5.0",
-        "pestphp/pest-plugin-laravel": "^4.1||^5.0",
-        "pestphp/pest-plugin-type-coverage": "^4.0||^5.0",
+        "orchestra/testbench": "^10.0 || ^11.0",
+        "pestphp/pest": "^4.6 || ^5.0",
+        "pestphp/pest-plugin-laravel": "^4.1 || ^5.0",
+        "pestphp/pest-plugin-type-coverage": "^4.0 || ^5.0",
         "phpstan/extension-installer": "^1.4"
     },
     "autoload": {
         "psr-4": {
-            "VendorName\\Skeleton\\": "src/"
+            "On3ss\\Fibers\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "VendorName\\Skeleton\\Tests\\": "tests/",
+            "On3ss\\Fibers\\Tests\\": "tests/",
             "Workbench\\App\\": "workbench/app/",
             "Workbench\\Database\\Factories\\": "workbench/database/factories/",
             "Workbench\\Database\\Seeders\\": "workbench/database/seeders/"
         }
     },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "On3ss\\Fibers\\FibersServiceProvider"
+            ]
+        }
+    },
     "scripts": {
-        "post-install-cmd": [
-            "@php configure.php"
-        ],
-        "post-update-cmd": [
-            "@php configure.php"
-        ],
         "post-autoload-dump": [
             "@clear",
             "@prepare"
@@ -93,23 +96,13 @@
             "@php vendor/bin/testbench package:purge-skeleton --ansi"
         ]
     },
-    "extra": {
-        "laravel": {
-            "providers": [
-                "VendorName\\Skeleton\\SkeletonServiceProvider"
-            ],
-            "aliases": {
-                "Skeleton": "VendorName\\Skeleton\\Facades\\Skeleton"
-            }
-        }
-    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
     "config": {
         "sort-packages": true,
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "phpstan/extension-installer": true
         }
-    },
-    "minimum-stability": "stable",
-    "prefer-stable": true
+    }
 }

@@ -1,73 +1,159 @@
-# Laravel Package Skeleton
+# Fibers
 
-A starter template for building beautiful Laravel packages.
+A Laravel administration framework powered by Inertia.js and React.
 
-## Introduction
+Fibers aims to provide a Laravel-native developer experience for building extensible administration panels, with a React-based interface, customizable components and first-class theming.
 
-This skeleton provides everything you need to start building a Laravel package. It comes pre-configured with a service provider, testing via Pest, static analysis via Larastan, code formatting via Pint, and a workbench application for end-to-end development — all wired up and ready to go.
+**Status:** Early development. The package foundation is being established. APIs and features are subject to change.
 
-An interactive configuration script personalizes the skeleton for your package during `composer install`, setting up your namespace, service provider, and only the features you need.
+## Requirements
 
-## Getting Started
+- PHP 8.3+
+- Laravel 13+
+- Composer
 
-Press the **Use this template** button at the top of this repository to create your package, or clone it directly:
+## Installation
+
+Install the package through Composer:
 
 ```bash
-git clone https://github.com/laravel/package-skeleton.git my-package
-cd my-package
+composer require on3ss/fibers
 ```
 
-Then, install your dependencies. The interactive configuration script will run automatically:
+Publish the package configuration:
+
+```bash
+php artisan vendor:publish --tag=fibers-config
+```
+
+This creates `config/fibers.php` in your Laravel application.
+
+## Configuration
+
+The initial configuration file contains:
+
+```php
+return [
+    'enabled' => env('FIBERS_ENABLED', true),
+
+    'default_panel' => env('FIBERS_DEFAULT_PANEL', 'admin'),
+
+    'panels' => [],
+
+    'assets' => [
+        'mode' => 'host',
+    ],
+];
+```
+
+### Configuration options
+
+| Option | Description | Default |
+|---|---|---|
+| `enabled` | Enables or disables Fibers | `true` |
+| `default_panel` | Default panel identifier | `admin` |
+| `panels` | Panel configuration definitions | `[]` |
+| `assets.mode` | Frontend asset integration strategy | `host` |
+
+Environment variables:
+
+```dotenv
+FIBERS_ENABLED=true
+FIBERS_DEFAULT_PANEL=admin
+```
+
+The `host` asset mode reserves frontend asset integration for the consuming application's Vite build. Frontend integration is not yet implemented.
+
+## Development
+
+Fibers is developed as a Composer package using Orchestra Testbench for its isolated Laravel development environment.
+
+Clone the repository:
+
+```bash
+git clone https://github.com/on3ss/fibers.git
+cd fibers
+```
+
+Install dependencies:
 
 ```bash
 composer install
 ```
 
-If you prefer to configure manually, install without scripts and run the configuration separately:
+The package includes a Workbench application for local development.
 
-```bash
-composer install --no-scripts
-php configure.php
-```
-
-Once configured, verify everything is working:
-
-```bash
-composer test
-```
-
-You may also boot the included workbench application to test your package end-to-end:
+Start the development server:
 
 ```bash
 composer serve
 ```
 
-The workbench app will be available at `http://localhost:8000`.
+The Workbench application is available at:
 
-## Non-Interactive Configuration
-
-The configuration script supports non-interactive mode for CI or scripted setups. Pass `--no-interaction` along with any metadata options you'd like to prefill:
-
-```bash
-php configure.php --no-interaction --config --routes
+```text
+http://localhost:8000
 ```
 
-Non-interactive mode also activates automatically when the `COMPOSER_NO_INTERACTION=1` environment variable is set, when an AI agent is detected, or when standard input is not an interactive terminal.
+## Quality Checks
 
-Omitting feature flags includes every package feature; passing specific flags includes only those features. Tools work the same way: omitting tool flags such as `--dependabot` or `--changelog` includes every tool, while passing specific flags includes only those tools.
+Run the package test suite:
 
-Since the default package description is empty, passing `--package-description` is recommended so the generated `composer.json` is ready to publish.
+```bash
+composer test
+```
 
-Non-interactive runs print a single line of JSON describing the result, including the resolved metadata, selected features and tools, and any manual follow-up steps. Invalid metadata options fail with a JSON error before any files are changed.
+Run unit tests:
 
-During configuration, `README_PACKAGE.md` and `AGENTS_PACKAGE.md` are customized and moved to `README.md` and `AGENTS.md`, replacing the skeleton files. The script also links `CLAUDE.md` to `AGENTS.md` and `.claude` to `.agents` so both agent formats share the same guidance.
+```bash
+composer test:unit
+```
 
-## After Setup
+Run code formatting checks:
 
-A few GitHub settings need your attention after creating your package repository:
+```bash
+composer lint:check
+```
 
-- Review Dependabot pull requests before merging — this skeleton does not include an automatic merge workflow.
-- Create release-note labels: `breaking`, `enhancement`, `bug`, `documentation`, `dependencies`, `maintenance`, `skip-changelog`, and `duplicate`.
-- Review branch protection for `main` — changelog automation requires GitHub Actions to commit to `CHANGELOG.md` after a release.
+Apply formatting:
 
-No additional repository secrets are required; the included workflows use GitHub's built-in `GITHUB_TOKEN`.
+```bash
+composer lint
+```
+
+Run static analysis:
+
+```bash
+composer analyse
+```
+
+## Architecture
+
+The intended architecture separates responsibilities:
+
+- **PHP:** Resource definitions, validation, authorization and business operations.
+- **Inertia.js:** Transport of normalized page data and schemas.
+- **React:** Interface rendering and client-side interaction.
+- **Tailwind CSS:** Styling and theme implementation.
+- **Component registry:** Extensibility for application and third-party components.
+
+These describe the intended architecture, not a claim that all these capabilities are currently available.
+
+## Roadmap
+
+Development is organized into milestones:
+
+- **M1:** Package foundation, configuration, Workbench and quality tooling.
+- **M2:** Panel architecture.
+- **M3:** Inertia.js and React integration.
+- **M4:** Theme system.
+- **M5:** Extensible component and plugin architecture.
+- **M6:** Form system.
+- **M7:** Resources and tables.
+- **M8:** Actions, authorization and relationships.
+- **M9:** Dashboard and advanced functionality.
+- **M10:** Ecosystem, documentation and release preparation.
+
+## License
+
+License information will be added before the first public release.
