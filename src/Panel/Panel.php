@@ -7,6 +7,7 @@ namespace On3ss\Fibers\Panel;
 use Closure;
 use Illuminate\Contracts\Auth\Authenticatable;
 use InvalidArgumentException;
+use LogicException;
 
 class Panel
 {
@@ -27,6 +28,8 @@ class Panel
     protected ?Closure $accessCallback = null;
 
     protected bool $authenticationEnabled = true;
+
+    protected bool $frozen = false;
 
     protected function __construct(
         protected readonly string $id,
@@ -52,6 +55,7 @@ class Panel
 
     public function path(string $path): static
     {
+        $this->ensureMutable();
         $this->path = trim($path, '/');
 
         return $this;
@@ -67,6 +71,7 @@ class Panel
      */
     public function middleware(array $middleware): static
     {
+        $this->ensureMutable();
         $this->middleware = $middleware;
 
         return $this;
@@ -82,6 +87,7 @@ class Panel
 
     public function authGuard(?string $guard): static
     {
+        $this->ensureMutable();
         $this->authGuard = $guard;
 
         return $this;
@@ -94,6 +100,7 @@ class Panel
 
     public function domain(?string $domain): static
     {
+        $this->ensureMutable();
         $this->domain = $domain;
 
         return $this;
@@ -111,6 +118,7 @@ class Panel
      */
     public function canAccessUsing(Closure $callback): static
     {
+        $this->ensureMutable();
         $this->accessCallback = $callback;
 
         return $this;
@@ -127,6 +135,7 @@ class Panel
      */
     public function withoutAuthentication(): static
     {
+        $this->ensureMutable();
         $this->authenticationEnabled = false;
 
         return $this;
@@ -135,5 +144,29 @@ class Panel
     public function hasAuthentication(): bool
     {
         return $this->authenticationEnabled;
+    }
+
+    /**
+     * Freeze the panel configuration after registration.
+     *
+     * @internal
+     */
+    public function freeze(): void
+    {
+        $this->frozen = true;
+    }
+
+    public function isFrozen(): bool
+    {
+        return $this->frozen;
+    }
+
+    protected function ensureMutable(): void
+    {
+        if ($this->frozen) {
+            throw new LogicException(
+                "Panel [{$this->id}] configuration cannot be modified after registration.",
+            );
+        }
     }
 }

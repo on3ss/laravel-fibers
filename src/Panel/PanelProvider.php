@@ -17,16 +17,10 @@ abstract class PanelProvider extends ServiceProvider
     {
         $panel = $this->panel();
 
+        // Register first. If registration fails, no routes are added.
         $this->app
             ->make(PanelRegistry::class)
             ->register($panel);
-
-        Route::middleware($panel->getMiddleware())
-            ->prefix($panel->getPath())
-            ->name($panel->id().'.')
-            ->group(function (): void {
-                $this->routes();
-            });
 
         $routeGroup = Route::middleware([
             SetPanelContext::class.':'.$panel->id(),
@@ -40,6 +34,7 @@ abstract class PanelProvider extends ServiceProvider
         }
 
         $routeGroup->group(function () use ($panel): void {
+            // Public routes are registered exactly once.
             $this->routes();
 
             if ($panel->hasAuthentication()) {

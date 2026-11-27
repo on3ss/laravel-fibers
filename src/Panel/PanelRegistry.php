@@ -17,7 +17,6 @@ class PanelRegistry
     public function register(Panel $panel): void
     {
         $id = $panel->id();
-        $path = $panel->getPath();
 
         if (isset($this->panels[$id])) {
             throw new InvalidArgumentException(
@@ -26,12 +25,20 @@ class PanelRegistry
         }
 
         foreach ($this->panels as $registeredPanel) {
-            if ($registeredPanel->getPath() === $path) {
+            if (
+                $registeredPanel->getPath() === $panel->getPath()
+                && $this->domainsConflict(
+                    $registeredPanel->getDomain(),
+                    $panel->getDomain(),
+                )
+            ) {
                 throw new InvalidArgumentException(
-                    "The panel path [{$path}] is already registered.",
+                    "The panel route scope for path [{$panel->getPath()}] conflicts with an already registered panel.",
                 );
             }
         }
+
+        $panel->freeze();
 
         $this->panels[$id] = $panel;
     }
@@ -58,5 +65,47 @@ class PanelRegistry
     public function all(): array
     {
         return $this->panels;
+    }
+
+    protected function domainsConflict(
+        ?string $first,
+        ?string $second,
+    ): bool {
+        // A domain-agnostic route can match every host.
+        if ($first === null || $second === null) {
+            return true;
+        }
+
+        $first = $this->normalizeDomain($first);
+        $second = $this->normalizeDomain($second);
+
+        $firstLabels = explode('.', $first);
+        $secondLabels = explode('.', $second);
+
+        if (count($firstLabels) !== count($secondLabels)) {
+            return false;
+        }
+
+        foreach ($firstLabels as $index => $firstLabel) {
+            $secondLabel = $secondLabels[$index];
+
+            $firstIsDynamic = str_contains($firstLabel, '{');
+            $secondIsDynamic = str_contains($secondLabel, '{');
+
+            if (
+                ! $firstIsDynamic
+                && ! $secondIsDynamic
+                && $firstLabel !== $secondLabel
+            ) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    protected function normalizeDomain(string $domain): string
+    {
+        return strtolower(rtrim(trim($domain), '.'));
     }
 }
