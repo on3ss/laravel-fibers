@@ -4,16 +4,34 @@ declare(strict_types=1);
 
 namespace On3ss\Fibers\Panel;
 
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
 abstract class PanelProvider extends ServiceProvider
 {
     abstract public function panel(): Panel;
 
-    public function register(): void
+    public function boot(): void
     {
+        $panel = $this->panel();
+
         $this->app
             ->make(PanelRegistry::class)
-            ->register($this->panel());
+            ->register($panel);
+
+        Route::middleware($panel->getMiddleware())
+            ->prefix($panel->getPath())
+            ->name($panel->id().'.')
+            ->group(function (): void {
+                $this->routes();
+            });
+    }
+
+    /**
+     * Register routes belonging to this panel.
+     */
+    protected function routes(): void
+    {
+        //
     }
 }
