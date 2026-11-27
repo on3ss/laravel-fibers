@@ -6,6 +6,7 @@ namespace On3ss\Fibers\Panel;
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use On3ss\Fibers\Panel\Middleware\SetPanelContext;
 
 abstract class PanelProvider extends ServiceProvider
 {
@@ -26,7 +27,10 @@ abstract class PanelProvider extends ServiceProvider
                 $this->routes();
             });
 
-        $routeGroup = Route::middleware($panel->getMiddleware())
+        $routeGroup = Route::middleware([
+            SetPanelContext::class.':'.$panel->id(),
+            ...$panel->getMiddleware(),
+        ])
             ->prefix($panel->getPath())
             ->name($panel->id().'.');
 
